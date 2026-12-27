@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv/
+.venv*/
+venv/
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+coverage/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local data
+*.sqlite3
+*.log
+/backend/.p0-test-postgres/
+/backend/.p0-test-password
+/backend/app/storage/
+/backend/storage/
+/backend/.pgdata/
+/.run/
+
+# Supplied reference material and original project archive (keep out of commits).
+*.pdf
+/student list.jpeg
+/AXIOM Project Flow.md
+/axiom-discussion.txt
+/latest.zip
+*.excalidraw

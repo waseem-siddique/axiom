@@ -1,0 +1,116 @@
+{
+  "_readme": [
+    "The one file that says what a KITS/JNTUH roll number means. Change a code here and",
+    "scripts/build_roster.py regenerates the student roster and the per-branch class lists.",
+    "",
+    "Format (10 characters, JNTUH hall-ticket pattern):",
+    "  YY  CC  E  A  BB  SS",
+    "  YY  year of admission           23 = admitted 2023",
+    "  CC  college code                28 = KITS, Singapur",
+    "  E   entry code                  1 = regular, 5 = lateral entry",
+    "  A   course code                 A = B.Tech",
+    "  BB  branch code                 see branches below",
+    "  SS  serial within the branch    01, 02, ...",
+    "",
+    "So 23281A0506 is a regular 2023 CSE student, serial 06, and 24285A0501 is a lateral-entry",
+    "2024 CSE student, serial 01. The two shapes differ in the entry digit, not the college code.",
+    "",
+    "Every branch code here comes from the JNTUH branch-code orders (see sources). CSE 05,",
+    "Civil 01 and AIML 73 were named by the project owner; the rest follow the same orders.",
+    "If the college uses a different code for a branch, edit that one line and rerun the build."
+  ],
+  "college_code": "28",
+  "college_name": "Kamala Institute of Technology & Science, Singapur",
+  "course_code": "A",
+  "entry_codes": {
+    "1": "Regular",
+    "5": "Lateral entry"
+  },
+  "sources": [
+    "JNTUH branch codes for hall-ticket numbers, R13 course structures: https://jntuh.ac.in/uploads/academics/R13B.Techcivil.pdf (01 Civil, 02 EEE, 03 Mechanical, 04 ECE, 05 CSE, 12 IT)",
+    "JNTUH Director of Evaluation letter DE/New Branch Code/HT Nos. Generation/2020: https://exams.jntuh.ac.in/Portal/uploads/jntuuploads/Before-Login/de-201203-185857-ALL_COLLEGES_BRANCHES_FINAL.pdf (66 CSE AI&ML, 67 CSE Data Science)",
+    "JNTUH branch codes for the newer B.Tech courses: https://www.jntufastresult.com/jntuh-branch-code-for-hall-ticket-number/ (72 AI & Data Science, 73 AI & ML)"
+  ],
+  "branches": [
+    {
+      "programme_code": "BTCS",
+      "department_code": "CSE",
+      "branch_code": "05",
+      "name": "Computer Science and Engineering",
+      "aliases": ["CSE", "CS"],
+      "intake": {"1": 60, "5": 6}
+    },
+    {
+      "programme_code": "BTAIM",
+      "department_code": "AIM",
+      "branch_code": "73",
+      "name": "Artificial Intelligence and Machine Learning",
+      "aliases": ["AIML", "AI&ML", "AI-ML", "AIM", "AI"],
+      "intake": {"1": 60, "5": 6}
+    },
+    {
+      "programme_code": "BTIT",
+      "department_code": "INF",
+      "branch_code": "12",
+      "name": "Information Technology",
+      "aliases": ["IT"],
+      "intake": {"1": 60, "5": 6}
+    },
+    {
+      "programme_code": "BTCSD",
+      "department_code": "CSD",
+      "branch_code": "67",
+      "name": "Computer Science and Engineering (Data Science)",
+      "aliases": ["CSD", "DS", "DATA SCIENCE"],
+      "intake": {"1": 60, "5": 6}
+    },
+    {
+      "programme_code": "BTECE",
+      "department_code": "ECE",
+      "branch_code": "04",
+      "name": "Electronics and Communication Engineering",
+      "aliases": ["ECE", "EC"],
+      "intake": {"1": 60, "5": 6}
+    },
+    {
+      "programme_code": "BTEEE",
+      "department_code": "EEE",
+      "branch_code": "02",
+      "name": "Electrical and Electronics Engineering",
+      "aliases": ["EEE", "EE"],
+      "intake": {"1": 60, "5": 6}
+    },
+    {
+      "programme_code": "BTME",
+      "department_code": "MEC",
+      "branch_code": "03",
+      "name": "Mechanical Engineering",
+      "aliases": ["MECH", "MECHANICAL", "ME"],
+      "intake": {"1": 60, "5": 6}
+    },
+    {
+      "programme_code": "BTCE",
+      "department_code": "CIV",
+      "branch_code": "01",
+      "name": "Civil Engineering",
+      "aliases": ["CIVIL", "CIV", "CE"],
+      "intake": {"1": 60, "5": 6}
+    }
+  ],
+  "batches": [
+    {
+      "year": 2023,
+      "entry": "1",
+      "semester": 7,
+      "batch_year": 2027,
+      "label": "2023 regular intake, final year in 2026-27"
+    },
+    {
+      "year": 2024,
+      "entry": "5",
+      "semester": 7,
+      "batch_year": 2027,
+      "label": "2024 lateral entry, final year in 2026-27"
+    }
+  ]
+}

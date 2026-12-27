@@ -1,0 +1,782 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes axiom-think-pulse {
+  0%, 46%, 100% {
+    opacity: 0.35;
+    transform: translateY(0) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.1);
+  }
+}
+
+@keyframes axiom-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes axiom-tick-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes axiom-ai-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+
+@keyframes axiom-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes axiom-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes axiom-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes axiom-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.axiom-think-dots { display: inline-flex; align-items: center; gap: 4.5px; padding-block: 3px; }
+.axiom-think-dots i {
+  display: inline-block;
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 999px;
+  background: var(--accent);
+  will-change: transform, opacity;
+  animation-name: axiom-think-pulse;
+  animation-duration: 1.2s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-iteration-count: infinite;
+}
+.axiom-think-dots i:nth-child(1) { animation-delay: 0s; }
+.axiom-think-dots i:nth-child(2) { animation-delay: 0.18s; }
+.axiom-think-dots i:nth-child(3) { animation-delay: 0.36s; }
+.axiom-think-dots-lg { gap: 6px; }
+.axiom-think-dots-lg i { width: 9px; height: 9px; }
+
+.axiom-step-item {
+  animation: axiom-step-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.axiom-tick-pop {
+  animation: axiom-tick-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.axiom-ai-thinking {
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  box-shadow: 0 18px 45px rgb(20 25 20 / 12%);
+}
+.axiom-ai-progress {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+.axiom-ai-progress span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: axiom-ai-slide 1.4s ease-in-out infinite;
+}
+.axiom-step-spinner,
+.axiom-step-spinner-svg {
+  animation: axiom-spin 0.78s linear infinite;
+  transform-origin: center;
+}
+.axiom-step-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--accent);
+}
+.axiom-float-button {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    opacity 180ms ease;
+}
+.axiom-float-button {
+  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent) 58%, transparent),
+    0 2px 6px -2px rgb(20 25 20 / 18%);
+}
+.axiom-float-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px -8px color-mix(in srgb, var(--accent) 62%, transparent),
+    0 3px 8px -2px rgb(20 25 20 / 20%);
+}
+.axiom-float-button:active {
+  transform: translateY(0) scale(0.97);
+}
+/* Round morph: the panel grows out of the pill and, on close, collapses back
+   into a circle. A springy bezier adds one tasteful overshoot on the way open
+   so the circle "pops", while opacity keeps the close from feeling heavy. */
+.axiom-float-panel {
+  transform-origin: calc(100% - 2.25rem) bottom;
+  will-change: transform, opacity, width, height, border-radius;
+  transition:
+    transform 440ms cubic-bezier(0.34, 1.42, 0.64, 1),
+    opacity 260ms ease,
+    border-radius 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease;
+}
+.axiom-popover-in {
+  animation: axiom-popover-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.axiom-toast-in {
+  animation: axiom-toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.axiom-modal-in {
+  animation: axiom-modal-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* --------------------------------------------------------------------------
+   Design tokens.
+
+   Light is a warm paper stock; dark is the same paper under a desk lamp, not a
+   blue-black terminal. Every colour, radius and font in the app comes from
+   these variables, so the theme switch is one attribute on <html>.
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --paper: #f3efe6;
+  --paper-glass: rgba(243, 239, 230, 0.84);
+  --surface: #fbf8f2;
+  --surface-sunk: #ece6d9;
+  --ink: #1a1813;
+  --ink-soft: #4c4840;
+  --ink-faint: #7b7568;
+  --line: #ddd4c3;
+  --line-strong: #c5baa4;
+
+  --accent: #1f5d4c;
+  --accent-hover: #174a3d;
+  --accent-soft: #e2ebe5;
+  --on-accent: #fbf8f2;
+  --ochre: #96661c;
+
+  --warn: #7f5310;
+  --warn-soft: #f6ecd7;
+  --danger: #8b2e21;
+  --danger-soft: #f6e4df;
+  --good: #24634a;
+  --good-soft: #e1ede6;
+
+  --brand-bg: #1f5d4c;
+  --brand-ink: #f6f2e9;
+  --brand-line: rgba(246, 242, 233, 0.24);
+  --shadow-elevated: 0 18px 42px -12px rgba(26, 24, 19, 0.16), 0 4px 12px -4px rgba(26, 24, 19, 0.08);
+  --bevel-top: rgba(255, 255, 255, 0.62);
+  --bevel-btn: rgba(255, 255, 255, 0.22);
+  --card-shadow: 0 1px 2px rgba(26, 24, 19, 0.045), inset 0 1px 0 var(--bevel-top);
+  --card-hover-shadow: 0 12px 28px -12px rgba(26, 24, 19, 0.12), inset 0 1px 0 var(--bevel-top);
+  --grain-opacity: 0.022;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --page-max: 1180px;
+
+  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+    Georgia, "Times New Roman", serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas,
+    monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #14130f;
+  --paper-glass: rgba(20, 19, 15, 0.84);
+  --surface: #1c1a15;
+  --surface-sunk: #232019;
+  --ink: #ece5d7;
+  --ink-soft: #b7ae9e;
+  --ink-faint: #8b8474;
+  --line: #322e25;
+  --line-strong: #463f33;
+
+  --accent: #8ec3ac;
+  --accent-hover: #a5d3bd;
+  --accent-soft: #1d2f28;
+  --on-accent: #12150f;
+  --ochre: #d7a95f;
+
+  --warn: #dfae6a;
+  --warn-soft: #32281a;
+  --danger: #e39a8a;
+  --danger-soft: #39211c;
+  --good: #8dc7a8;
+  --good-soft: #1c2e25;
+
+  --brand-bg: #1b2a24;
+  --brand-ink: #e9e2d4;
+  --brand-line: rgba(233, 226, 212, 0.18);
+  --shadow-elevated: 0 22px 48px -12px rgba(0, 0, 0, 0.55), 0 4px 14px -4px rgba(0, 0, 0, 0.35);
+  --bevel-top: rgba(255, 255, 255, 0.065);
+  --bevel-btn: rgba(255, 255, 255, 0.14);
+  --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--bevel-top);
+  --card-hover-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--bevel-top);
+  --grain-opacity: 0.032;
+}
+
+/* The page grows with the display: a folded phone at 280 px and a 4K panel in a
+   seminar room are both first-class sizes, so the root size steps up rather
+   than leaving the same 16 px text stranded on a huge screen. */
+@media (min-width: 1920px) {
+  :root {
+    --page-max: 1500px;
+  }
+  html {
+    font-size: 17.5px;
+  }
+}
+
+@media (min-width: 2560px) {
+  :root {
+    --page-max: 1840px;
+  }
+  html {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 3300px) {
+  :root {
+    --page-max: 2200px;
+  }
+  html {
+    font-size: 21px;
+  }
+}
+
+/* Themed Scrollbars across the entire application */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 150ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Barely-there warm paper grain across light & dark surfaces */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .axiom-ai-progress span { animation: none; width: 100%; }
+  .axiom-float-button,
+  .axiom-float-panel { transition: none; }
+  .ambient-orb,
+  .ambient-wash::after { animation: none; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .axiom-step-spinner,
+  .axiom-step-spinner-svg {
+    animation: axiom-spin 0.85s linear infinite !important;
+  }
+  .axiom-think-dots i {
+    animation-name: axiom-think-pulse !important;
+    animation-duration: 1.2s !important;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+    animation-iteration-count: infinite !important;
+  }
+  .axiom-think-dots i:nth-child(1) { animation-delay: 0s !important; }
+  .axiom-think-dots i:nth-child(2) { animation-delay: 0.18s !important; }
+  .axiom-think-dots i:nth-child(3) { animation-delay: 0.36s !important; }
+}
+
+@layer components {
+  .glass-header {
+    background: var(--paper-glass);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--line) 40%, transparent);
+  }
+
+  /* Subtle ambient glow for hero / focus surfaces — crisp, never loud.
+     A layered aurora mesh: two soft accent blooms plus a faint ochre counterpoint
+     that drift apart on wide screens, so the page reads "lit" without any
+     gradient looking like a billboard. */
+  .ambient-wash {
+    position: relative;
+    isolation: isolate;
+  }
+  .ambient-wash::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(46% 44% at 18% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+      radial-gradient(52% 48% at 88% 6%, color-mix(in srgb, var(--ochre) 9%, transparent), transparent 72%),
+      radial-gradient(70% 60% at 50% -8%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 78%);
+    opacity: 0.8;
+  }
+
+  /* A very faint, technical grid pattern that gives the app a "SaaS" precision feel. */
+  .bg-grid-subtle {
+    background-size: 48px 48px;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--line) 15%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--line) 15%, transparent) 1px, transparent 1px);
+  }
+  .ambient-wash::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(
+      30rem 22rem at 78% 12%,
+      color-mix(in srgb, var(--accent) 6%, transparent),
+      transparent 70%
+    );
+    filter: blur(2px);
+    opacity: 0.9;
+  }
+
+  /* A slowly breathing glow orb behind hero content — the one place a little
+     life is worth it. Hidden from reduced-motion. */
+  .ambient-orb {
+    position: absolute;
+    z-index: -1;
+    width: clamp(16rem, 34vw, 30rem);
+    height: clamp(16rem, 34vw, 30rem);
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 68%
+    );
+    filter: blur(28px);
+    animation: ambient-drift 18s ease-in-out infinite alternate;
+  }
+  @keyframes ambient-drift {
+    0% {
+      transform: translate3d(-4%, -2%, 0) scale(1);
+      opacity: 0.75;
+    }
+    100% {
+      transform: translate3d(5%, 3%, 0) scale(1.08);
+      opacity: 1;
+    }
+  }
+
+  /* Surfaces. Satin paper feel with crisp 1px top highlight and calm hover lift. */
+  .card {
+    @apply rounded-card border border-line bg-surface;
+    box-shadow: var(--card-shadow);
+    transition:
+      border-color 180ms ease,
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .card-interactive {
+    position: relative;
+    overflow: hidden;
+  }
+  .card-interactive::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    background: radial-gradient(
+      340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--accent) 6.5%, transparent),
+      transparent 72%
+    );
+  }
+  .card-interactive:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--card-hover-shadow);
+    transform: translateY(-1px);
+  }
+  .card-interactive:hover::before {
+    opacity: 1;
+  }
+  .card-interactive:active {
+    transform: translateY(0) scale(0.994);
+  }
+  .card-pad {
+    padding: clamp(0.85rem, 1.4vw, 1.35rem);
+  }
+  .panel {
+    @apply border-t border-line;
+  }
+  .panel-sunk {
+    background: var(--surface-sunk);
+  }
+
+  /* Editorial labels: the small uppercase line above a value. */
+  .eyebrow {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .label {
+    @apply mb-1 block text-[0.82rem] font-medium text-soft;
+  }
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none;
+    box-shadow: inset 0 1px 2px rgba(20, 20, 16, 0.03);
+    transition:
+      border-color 160ms ease,
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms ease;
+  }
+  .input::placeholder {
+    color: var(--ink-faint);
+  }
+  .input:hover:not(:disabled) {
+    border-color: var(--line-strong);
+  }
+  .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 2px rgba(20, 20, 16, 0.02);
+  }
+
+  .btn {
+    @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium;
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 var(--bevel-top);
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-0.5px);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.975);
+    transition-duration: 70ms;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow: inset 0 1px 0 var(--bevel-btn), 0 1px 3px rgba(20, 25, 20, 0.14);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    box-shadow:
+      inset 0 1px 0 var(--bevel-btn),
+      0 6px 16px -4px color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+  .btn-ghost {
+    border-color: var(--line-strong);
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: inset 0 1px 0 var(--bevel-top), 0 4px 12px -4px rgba(26, 24, 19, 0.08);
+  }
+  .btn-quiet {
+    border-color: var(--line);
+    color: var(--ink);
+    background: var(--surface);
+    padding: 0.4rem 0.78rem;
+    font-size: 0.84rem;
+  }
+  .btn-quiet:hover:not(:disabled) {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    box-shadow: inset 0 1px 0 var(--bevel-top), 0 3px 10px -4px rgba(26, 24, 19, 0.07);
+  }
+  .btn-danger {
+    border-color: color-mix(in srgb, var(--danger) 42%, var(--line));
+    color: var(--danger);
+    background: var(--surface);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+  .btn-icon {
+    @apply inline-flex cursor-pointer select-none items-center justify-center rounded-lg border border-line bg-surface p-1.5 text-soft;
+    box-shadow: inset 0 1px 0 var(--bevel-top);
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 160ms ease,
+      transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-icon:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-icon:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+  .btn:disabled,
+  .btn-icon:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .chip {
+    @apply inline-flex cursor-pointer select-none items-center gap-1.5 rounded-pill border border-line bg-surface px-3 py-1 text-[0.8rem] text-soft;
+    box-shadow: inset 0 1px 0 var(--bevel-top);
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease,
+      transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .chip:hover:not(:disabled) {
+    border-color: var(--line-strong);
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .chip:active:not(:disabled) {
+    transform: scale(0.955);
+  }
+  .chip-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow: inset 0 1px 0 var(--bevel-btn), 0 2px 6px -2px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .chip-active:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--on-accent);
+  }
+
+  .rail-link {
+    @apply relative flex items-center rounded-lg py-2 text-sm text-soft;
+    border: 1px solid transparent;
+    transition:
+      padding 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 120ms ease;
+  }
+  .rail-link:hover {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .rail-link:active {
+    transform: scale(0.985);
+  }
+  .rail-link-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+    font-weight: 600;
+  }
+
+  .table-head {
+    @apply text-left text-[0.7rem] font-semibold uppercase tracking-[0.07em] text-faint;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .link-quiet {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 140ms ease;
+  }
+  .link-quiet:hover {
+    color: var(--accent-hover);
+  }
+
+  /* A stat sits on the paper with a rule under it, like a printed register. */
+  .stat {
+    @apply min-w-0 border-t border-line pt-2;
+  }
+  .stat-value {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.35rem, 1.1rem + 0.7vw, 1.85rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .segmented {
+    @apply inline-flex items-center gap-0.5 rounded-pill border border-line p-0.5;
+    background: var(--surface);
+  }
+  .segmented button {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-pill px-2.5 py-1 text-[0.74rem] font-medium;
+    color: var(--ink-faint);
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  .segmented button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
+  }
+  .segmented button:hover:not([aria-pressed="true"]) {
+    color: var(--ink);
+    background: var(--surface-sunk);
+  }
+  .segmented.segmented-motion button[aria-pressed="true"],
+  .segmented.segmented-motion button:hover {
+    background: transparent;
+    box-shadow: none;
+  }
+}
