@@ -30,11 +30,11 @@ from app.schemas.reports import TestResultRow, TestResultsIn
 from app.services import ai_progress, classrooms as service
 from app.services import imports as import_service
 from app.services.classrooms import ClassroomScopeError
+from app.services.resource_files import read_resource, store_resource
 from app.services.imports import ImportError_
 
 router = APIRouter(tags=["classrooms"])
 logger = logging.getLogger("axiom.classrooms")
-RESOURCE_DIR = Path(__file__).resolve().parents[2] / "storage" / "classroom_resources"
 RESOURCE_MAX_BYTES = 10 * 1024 * 1024
 ROSTER_TEMPLATE = Path(__file__).resolve().parents[3] / "templates" / "60_student_roster_template.xlsx"
 PROVIDED_ROSTER = Path(__file__).resolve().parents[3] / "templates" / "4CSEA_Student_Roster_2026-27.xlsx"
@@ -633,10 +633,8 @@ async def upload_resource(classroom_id: uuid.UUID, file: UploadFile = File(...),
     def _persist_and_ingest() -> tuple[ClassroomResource, int, dict]:
         from app.services import material_mapper, rag as rag_service, syllabus_outline
 
-        RESOURCE_DIR.mkdir(parents=True, exist_ok=True)
         resource_id = uuid.uuid4()
         extension = ".pdf" if is_pdf else ".txt"
-        path = RESOURCE_DIR / f"{resource_id}{extension}"
 
         clean_title = title.strip()[:200]
         mapping: dict = {}
@@ -670,9 +668,7 @@ async def upload_resource(classroom_id: uuid.UUID, file: UploadFile = File(...),
                             "notes": det_outline.get("notes", ""),
                             "model": det_outline.get("model", "r23-unit-parser"),
                         }
-            path.write_bytes(file_bytes)
         else:
-            path.write_bytes(file_bytes)
             pdf_title, extracted_text = material_mapper.extract_material_metadata_and_text(
                 file_bytes, filename=file.filename or clean_title, title=clean_title,
             )
@@ -699,12 +695,12 @@ async def upload_resource(classroom_id: uuid.UUID, file: UploadFile = File(...),
             classroom_id=classroom.id,
             kind=kind,
             title=clean_title,
-            storage_path=str(path),
             unit_ref=effective_unit_ref,
             size=len(file_bytes),
             uploaded_by=user.id,
             material_meta=mapping,
         )
+        store_resource(resource, file_bytes, extension)
         db.add(resource)
         db.add(ClassroomPost(
             classroom_id=classroom.id, author_id=user.id, kind=ClassroomPostKind.MATERIAL,
@@ -924,7 +920,7 @@ def delete_resource(classroom_id: uuid.UUID, resource_id: uuid.UUID,
     ))
     db.delete(resource)
     db.commit()
-    if storage_path:
+    if storage_path and not storage_path.startswith("db://"):
         try:
             Path(storage_path).unlink(missing_ok=True)
         except OSError:
@@ -956,12 +952,11 @@ async def scan_syllabus(classroom_id: uuid.UUID,
             ClassroomResource.id == resource_id,
             ClassroomResource.classroom_id == classroom.id,
         ))
-        if (existing_resource is None or not existing_resource.storage_path
-                or not Path(existing_resource.storage_path).is_file()):
+        data = read_resource(existing_resource) if existing_resource is not None else None
+        if data is None:
             raise HTTPException(status_code=404, detail="The selected classroom file was not found")
         if Path(existing_resource.storage_path).suffix.lower() != ".pdf":
             raise HTTPException(status_code=415, detail="Choose an uploaded PDF syllabus file")
-        data = Path(existing_resource.storage_path).read_bytes()
         if not data or len(data) > RESOURCE_MAX_BYTES:
             raise HTTPException(status_code=413, detail="Syllabus PDF must be smaller than 10 MB")
         resource = existing_resource
@@ -1035,16 +1030,13 @@ async def scan_syllabus(classroom_id: uuid.UUID,
                 "notes": outline_data.get("notes", ""),
             }
         if existing_resource is None:
-            RESOURCE_DIR.mkdir(parents=True, exist_ok=True)
             new_resource_id = uuid.uuid4()
-            path = RESOURCE_DIR / f"{new_resource_id}.pdf"
-            path.write_bytes(sliced_data)
             resource = ClassroomResource(
                 id=new_resource_id, classroom_id=classroom.id, kind=ClassroomResourceKind.SYLLABUS,
                 title=(title.strip() or Path(file.filename or "Syllabus.pdf").stem)[:200],
-                storage_path=str(path), size=len(sliced_data), uploaded_by=user.id,
-                material_meta=new_meta,
+                uploaded_by=user.id, material_meta=new_meta,
             )
+            store_resource(resource, sliced_data, ".pdf")
             db.add(resource)
             db.add(ClassroomPost(
                 classroom_id=classroom.id, author_id=user.id, kind=ClassroomPostKind.MATERIAL,
@@ -1054,8 +1046,7 @@ async def scan_syllabus(classroom_id: uuid.UUID,
             if not (resource.title or "").strip():
                 resource.title = (title.strip() or "Syllabus")[:200]
             if resource.storage_path and len(sliced_data) < len(data):
-                Path(resource.storage_path).write_bytes(sliced_data)
-                resource.size = len(sliced_data)
+                store_resource(resource, sliced_data, ".pdf")
             resource.material_meta = new_meta
         rag_service.delete_document_by_ref(db, f"resource:{resource.id}")
         db.commit()
@@ -1348,9 +1339,14 @@ def download_resource(classroom_id: uuid.UUID, resource_id: uuid.UUID,
     resource = db.scalar(select(ClassroomResource).where(
         ClassroomResource.id == resource_id, ClassroomResource.classroom_id == classroom.id,
     ))
-    if resource is None or not resource.storage_path or not Path(resource.storage_path).is_file():
+    data = read_resource(resource) if resource is not None else None
+    if data is None:
         raise HTTPException(status_code=404, detail="Resource not found")
-    return FileResponse(resource.storage_path, filename=Path(resource.storage_path).name)
+    pdf = resource.storage_path.lower().endswith(".pdf")
+    filename = f"{resource.id}.pdf" if pdf else f"{resource.id}.txt"
+    return Response(data, media_type="application/pdf" if pdf else "text/plain",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"',
+                             "Cache-Control": "private, no-store"})
 
 
 @router.get("/classrooms/{classroom_id}/people")
