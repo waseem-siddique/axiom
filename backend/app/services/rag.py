@@ -97,14 +97,6 @@ def _sha256(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def sanitize_text(value: str) -> str:
     """Remove NUL and non-printable control bytes PostgreSQL text columns reject.
 
@@ -866,23 +858,26 @@ def ingest_classroom_resource(
         return False, 0
     source_kind = "RESOURCE"
 
+    from app.services.resource_files import read_resource
+
+    data = read_resource(resource)
     path = Path(resource.storage_path) if resource.storage_path else None
     body = ""
     pdf_title = ""
-    if path is not None and path.exists():
+    if path is not None and data is not None:
         if path.suffix.lower() == ".pdf":
             try:
                 from pypdf import PdfReader
 
-                reader = PdfReader(BytesIO(path.read_bytes()), strict=False)
+                reader = PdfReader(BytesIO(data), strict=False)
                 meta_obj = reader.metadata
                 if meta_obj and getattr(meta_obj, "title", None):
                     pdf_title = str(meta_obj.title).strip()[:200]
             except Exception:
                 pdf_title = ""
-            body = _extract_pdf_pages(path.read_bytes())
+            body = _extract_pdf_pages(data)
         else:
-            body = sanitize_text(path.read_text(encoding="utf-8", errors="replace"))
+            body = sanitize_text(data.decode("utf-8", errors="replace"))
 
     topic_id = None
     unit_no = _parse_unit_no(resource.unit_ref)
@@ -935,8 +930,8 @@ def ingest_classroom_resource(
 
     file_hash = None
     index_signature = None
-    if path is not None and path.exists() and path.is_file():
-        file_hash = _sha256_file(path)
+    if data is not None:
+        file_hash = hashlib.sha256(data).hexdigest()
         sig_topics = ",".join(sorted(covered_topic_ids))
         index_signature = _sha256(
             f"{file_hash}|{source_kind}|{resource.title}|{subject.subject_code}|{classroom.section}"

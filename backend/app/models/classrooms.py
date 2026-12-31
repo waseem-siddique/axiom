@@ -2,7 +2,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, SmallInteger, String, Text, UniqueConstraint, func, text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, LargeBinary, SmallInteger, String, Text, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -62,6 +62,8 @@ class ClassroomResource(UUIDPrimaryKeyMixin, Base):
     kind: Mapped[ClassroomResourceKind] = mapped_column(classroom_resource_kind_enum, nullable=False)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     storage_path: Mapped[str | None] = mapped_column(Text)
+    # Keep binaries out of classwork lists. Load only for downloads and extraction.
+    file_content: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
     url: Mapped[str | None] = mapped_column(Text)
     unit_ref: Mapped[str | None] = mapped_column(String(80))
     size: Mapped[int | None] = mapped_column(Integer)
