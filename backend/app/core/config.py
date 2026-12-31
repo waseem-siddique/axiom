@@ -1,7 +1,7 @@
 """Application settings, read from environment variables or backend/.env."""
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -125,6 +125,15 @@ class Settings(BaseSettings):
     study_days_per_week: int = 6  # Monday to Saturday; Sunday is the rest day
     max_minutes_per_day: int = 120
     target_gpa_scale: float = 10.0
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg(cls, url: str) -> str:
+        """Select psycopg 3 for provider URLs that omit the SQLAlchemy driver."""
+        scheme, separator, rest = url.partition("://")
+        if separator and scheme in {"postgres", "postgresql"}:
+            return f"postgresql+psycopg://{rest}"
+        return url
 
     @property
     def is_production(self) -> bool:
